@@ -37,4 +37,4 @@ Sadiya(1AM25CD073)-Testing, Documentation & PBL Report Compilation
 Razan(1AM25CD0071)-Live Vendor Promotion Studio & QR Voucher Logic
 Samradh(1AM25CD076)-Market Analytics DashBoard
 
-
+##Evaluation & Demo Status
