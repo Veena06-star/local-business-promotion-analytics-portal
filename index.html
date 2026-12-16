@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalPulse | Local Business Promotion & Market Analytics Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js for Interactive Analytics Dashboards -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        accent: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .pulse-dot {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        /* Custom scrollbar for smooth demo polish */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Top Live Market Ticker Bar -->
+    <div class="bg-slate-900 text-slate-200 text-xs py-2 px-4 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                <span class="font-semibold text-emerald-400 uppercase tracking-wider">Live Bengaluru Market Pulse:</span>
+                <span id="live-ticker-text" class="truncate max-w-md sm:max-w-xl text-slate-300">
+                    Indiranagar footfall up +18.4% today • 42 local flash coupons claimed in the last hour
+                </span>
+            </div>
+            <div class="flex items-center space-x-4 text-slate-400">
+                <span class="hidden md:inline-flex items-center gap-1">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i> Bengaluru Civic Cluster
+                </span>
+                <span class="bg-emerald-950 text-emerald-300 border border-emerald-700/50 px-2 py-0.5 rounded-full font-medium">
+                    ● Interactive Demo Mode
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Sticky Navigation Header -->
+    <header class="glass-nav sticky top-0 z-40 border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('marketplace')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-md shadow-emerald-600/20">
+                        <i data-lucide="store" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">LocalPulse</span>
+                            <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">ANALYTICS</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 font-medium -mt-0.5">Local Business Promotion & Market Analytics Portal</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs (Desktop) -->
+                <nav class="hidden md:flex items-center space-x-1 bg-slate-100 p-1 rounded-xl border border-slate-200/60">
+                    <button id="nav-marketplace" onclick="switchTab('marketplace')" class="tab-btn active flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
+                        <i data-lucide="compass" class="w-4 h-4"></i>
+                        Local Marketplace & Deals
+                    </button>
+                    <button id="nav-analytics" onclick="switchTab('analytics')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        Market Analytics Dashboard
+                    </button>
+                    <button id="nav-studio" onclick="switchTab('studio')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                        <i data-lucide="megaphone" class="w-4 h-4"></i>
+                        Launch Promotion Studio
+                    </button>
+                </nav>
+
+                <!-- Quick Live Counter Pill -->
+                <div class="flex items-center gap-3">
+                    <div class="hidden sm:flex flex-col items-end">
+                        <span class="text-[11px] font-medium text-slate-400 uppercase">Active Redemptions</span>
+                        <span id="header-redemption-count" class="text-sm font-bold text-slate-900 tabular-nums">14,892</span>
+                    </div>
+                    <button onclick="switchTab('studio')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm shadow-emerald-600/20 transition flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Promote Shop</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation Tabs -->
+            <div class="flex md:hidden overflow-x-auto py-2 gap-2 border-t border-slate-100">
+                <button id="mob-marketplace" onclick="switchTab('marketplace')" class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white">
+                    Marketplace
+                </button>
+                <button id="mob-analytics" onclick="switchTab('analytics')" class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">
+                    Analytics
+                </button>
+                <button id="mob-studio" onclick="switchTab('studio')" class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">
+                    + Launch Promo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 1: LOCAL MARKETPLACE & PROMOTIONS (PUBLIC / SHOPPER VIEW)        -->
+        <!-- ===================================================================== -->
+        <section id="view-marketplace" class="space-y-8">
+            
+            <!-- Hero Banner -->
+            <div class="relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-xl">
+                <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=80" 
+                     alt="Vibrant Local Market Street" 
+                     onerror="this.style.display='none'"
+                     class="absolute inset-0 w-full h-full object-cover opacity-35">
+                <div class="relative bg-gradient-to-r from-slate-950/95 via-slate-900/80 to-emerald-950/70 p-6 sm:p-10 lg:p-12">
+                    <div class="max-w-2xl space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-semibold">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span>Discover & Boost Neighborhood Businesses</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                            Support Local Gems. <br><span class="text-emerald-400">Unlock Instant Rewards.</span>
+                        </h1>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Explore verified neighborhood cafes, artisanal studios, organic grocers, and specialty boutiques across Bengaluru. Claim real-time flash coupons and track live store footfall before you visit.
+                        </p>
+
+                        <!-- Interactive Search & Neighborhood Filter Bar -->
+                        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                            <div class="relative flex-grow">
+                                <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-3"></i>
+                                <input type="text" id="shop-search-input" onkeyup="filterBusinesses()" 
+                                       placeholder="Search shops, filter coffee, silk sarees, organic spices..." 
+                                       class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm">
+                            </div>
+                            <select id="neighborhood-filter" onchange="filterBusinesses()" 
+                                    class="px-4 py-2.5 rounded-xl bg-white text-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm cursor-pointer">
+                                <option value="All">📍 All Neighborhoods</option>
+                                <option value="Indiranagar">Indiranagar</option>
+                                <option value="Koramangala">Koramangala</option>
+                                <option value="Jayanagar">Jayanagar</option>
+                                <option value="Malleshwaram">Malleshwaram</option>
+                                <option value="Whitefield">Whitefield</option>
+                                <option value="Bannerughatta Road">Bannerughatta Road</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Live Hero Stats Strip -->
+                    <div class="mt-8 pt-6 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div>
+                            <p class="text-2xl font-extrabold text-white" id="hero-active-shops">128</p>
+                            <p class="text-xs text-slate-400">Verified Local Merchants</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-extrabold text-emerald-400" id="hero-live-deals">46</p>
+                            <p class="text-xs text-slate-400">Live Flash Promotions</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-extrabold text-amber-400">₹42.8L</p>
+                            <p class="text-xs text-slate-400">Weekly Local Revenue Boost</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-extrabold text-white">4.8 ★</p>
+                            <p class="text-xs text-slate-400">Avg. Neighborhood Rating</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2" id="category-filters">
+                    <button onclick="setCategory('All')" class="cat-pill active px-4 py-2 rounded-full text-xs font-bold bg-slate-900 text-white shadow-sm transition">
+                        All Categories
+                    </button>
+                    <button onclick="setCategory('Food & Cafe')" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-emerald-500 transition">
+                        ☕ Food & Cafe
+                    </button>
+                    <button onclick="setCategory('Retail & Fashion')" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-emerald-500 transition">
+                        👗 Retail & Handloom
+                    </button>
+                    <button onclick="setCategory('Groceries & Organic')" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-emerald-500 transition">
+                        🌿 Groceries & Organic
+                    </button>
+                    <button onclick="setCategory('Services & Tech')" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:border-emerald-500 transition">
+                        🛠️ Services & Tech
+                    </button>
+                </div>
+
+                <div class="text-xs font-medium text-slate-500">
+                    Showing <span id="visible-shop-count" class="font-bold text-slate-900">6</span> featured local businesses
+                </div>
+            </div>
+
+            <!-- Live Flash Deals Spotlight -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="p-1.5 rounded-lg bg-amber-100 text-amber-600">
+                            <i data-lucide="zap" class="w-5 h-5"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Live Neighborhood Flash Deals</h2>
+                            <p class="text-xs text-slate-500">Click "Claim Offer" to generate an instant in-store QR/Promo code</p>
+                        </div>
+                    </div>
+                    <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-1 rounded-full border border-rose-200">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> Offers refresh every 4 hours
+                    </span>
+                </div>
+
+                <!-- Dynamic Business & Promotions Grid -->
+                <div id="business-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 2: MARKET ANALYTICS DASHBOARD (MERCHANT & CITY PLANNER VIEW)     -->
+        <!-- ===================================================================== -->
+        <section id="view-analytics" class="hidden space-y-6">
+            
+            <!-- Dashboard Header & Timeframe Controls -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold">MARKET INTELLIGENCE</span>
+                        <span class="text-xs text-slate-400">Updated Just Now</span>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Hyperlocal Commerce & Promotion Analytics</h2>
+                    <p class="text-sm text-slate-500">Real-time footfall telemetry, coupon conversion ROI, and neighborhood spending trends.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="analytics-area-filter" onchange="updateAnalyticsDashboard()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="all">All Bengaluru Zones</option>
+                        <option value="indiranagar">Indiranagar Cluster</option>
+                        <option value="koramangala">Koramangala Cluster</option>
+                        <option value="jayanagar">Jayanagar Cluster</option>
+                    </select>
+
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                        <button onclick="setTimeframe('7d')" id="tf-7d" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm">7 Days</button>
+                        <button onclick="setTimeframe('30d')" id="tf-30d" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">30 Days</button>
+                        <button onclick="setTimeframe('90d')" id="tf-90d" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Quarter</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Core KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- KPI 1 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Verified Store Footfall</span>
+                        <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2">
+                        <h3 id="kpi-footfall" class="text-2xl font-extrabold text-slate-900">84,320</h3>
+                        <span id="kpi-footfall-trend" class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+16.4%</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Unique walk-ins tracked via QR check-ins</p>
+                </div>
+
+                <!-- KPI 2 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Promo Redemptions</span>
+                        <div class="p-2 rounded-xl bg-amber-50 text-amber-600">
+                            <i data-lucide="ticket" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2">
+                        <h3 id="kpi-redemptions" class="text-2xl font-extrabold text-slate-900">14,892</h3>
+                        <span id="kpi-redemptions-trend" class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+24.1%</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">17.6% walk-in to coupon conversion rate</p>
+                </div>
+
+                <!-- KPI 3 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Local Economic Impact</span>
+                        <div class="p-2 rounded-xl bg-blue-50 text-blue-600">
+                            <i data-lucide="indian-rupee" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2">
+                        <h3 id="kpi-revenue" class="text-2xl font-extrabold text-slate-900">₹1.48 Cr</h3>
+                        <span id="kpi-revenue-trend" class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+19.8%</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Direct GMV retained in neighborhood shops</p>
+                </div>
+
+                <!-- KPI 4 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Avg. Campaign ROI</span>
+                        <div class="p-2 rounded-xl bg-purple-50 text-purple-600">
+                            <i data-lucide="trending-up" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2">
+                        <h3 id="kpi-roi" class="text-2xl font-extrabold text-slate-900">4.6x</h3>
+                        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+0.8x</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Avg. ₹645 basket size per redeemed deal</p>
+                </div>
+            </div>
+
+            <!-- Main Interactive Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Chart 1: Footfall & Promotional Revenue Trend (Spans 2 columns) -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Footfall & Promotional Sales Velocity</h3>
+                            <p class="text-xs text-slate-500">Comparing organic walk-ins vs. promotion-driven customer visits</p>
+                        </div>
+                        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Peak: Fri–Sun</span>
+                    </div>
+                    <div class="relative h-72 w-full">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Category Share Doughnut -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-slate-900">Spending by Local Sector</h3>
+                        <p class="text-xs text-slate-500">Share of wallet across neighborhood categories</p>
+                    </div>
+                    <div class="relative h-60 w-full flex items-center justify-center">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between text-xs text-slate-600">
+                        <span>Top Performer: <strong>Food & Cafe (38%)</strong></span>
+                        <span class="text-emerald-600 font-bold">+12% MoM</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secondary Analytics Row: Neighborhood ROI Bar Chart + Top Performing Merchants Table -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Chart 3: Neighborhood Performance -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="mb-4">
+                        <h3 class="text-base font-bold text-slate-900">Neighborhood Conversion Index</h3>
+                        <p class="text-xs text-slate-500">Coupon claim-to-visit efficiency by locality</p>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="neighborhoodChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top Merchants Leaderboard Table -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Live Merchant Campaign Leaderboard</h3>
+                            <p class="text-xs text-slate-500">Real-time performance of active local businesses on the portal</p>
+                        </div>
+                        <button onclick="switchTab('studio')" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
+                            + Add Campaign <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
+                                    <th class="py-3 px-2">Business Name</th>
+                                    <th class="py-3 px-2">Locality</th>
+                                    <th class="py-3 px-2">Active Offer</th>
+                                    <th class="py-3 px-2 text-right">Claims</th>
+                                    <th class="py-3 px-2 text-right">Est. Revenue</th>
+                                    <th class="py-3 px-2 text-center">Crowd</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analytics-leaderboard-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 3: PROMOTION STUDIO (CREATE & PUBLISH CAMPAIGN LIVE IN DEMO)     -->
+        <!-- ===================================================================== -->
+        <section id="view-studio" class="hidden">
+            <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-8">
+                
+                <!-- Left Form Column (3 cols) -->
+                <div class="lg:col-span-3 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center gap-2 text-emerald-600 text-xs font-bold uppercase tracking-wider mb-1">
+                        <i data-lucide="rocket" class="w-4 h-4"></i>
+                        <span>Merchant Self-Serve Portal</span>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Launch a Hyperlocal Promotion</h2>
+                    <p class="text-sm text-slate-500 mt-1 mb-6">Create a live flash deal for your shop. It will immediately publish to the Local Marketplace and update the Analytics Dashboard.</p>
+
+                    <form id="promo-creator-form" onsubmit="handleCreatePromotion(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Business / Shop Name *</label>
+                                <input type="text" id="form-shop-name" required oninput="updateLivePreview()"
+                                       placeholder="e.g., Basavanagudi Masala Dosa Corner"
+                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Neighborhood *</label>
+                                <select id="form-locality" onchange="updateLivePreview()"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="Indiranagar">Indiranagar</option>
+                                    <option value="Koramangala">Koramangala</option>
+                                    <option value="Jayanagar">Jayanagar</option>
+                                    <option value="Malleshwaram">Malleshwaram</option>
+                                    <option value="Whitefield">Whitefield</option>
+                                    <option value="Bannerughatta Road">Bannerughatta Road</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Business Category *</label>
+                                <select id="form-category" onchange="updateLivePreview()"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="Food & Cafe">Food & Cafe</option>
+                                    <option value="Retail & Fashion">Retail & Fashion</option>
+                                    <option value="Groceries & Organic">Groceries & Organic</option>
+                                    <option value="Services & Tech">Services & Tech</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Discount Badge *</label>
+                                <input type="text" id="form-discount" required oninput="updateLivePreview()"
+                                       value="FLAT 25% OFF"
+                                       placeholder="e.g., FLAT 25% OFF or BUY 1 GET 1"
+                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Promotional Offer Headline *</label>
+                            <input type="text" id="form-offer-title" required oninput="updateLivePreview()"
+                                   placeholder="e.g., Evening Filter Coffee & Benne Khali Dosa Combo"
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Short Description & Store Specialty</label>
+                            <textarea id="form-description" rows="2" oninput="updateLivePreview()"
+                                      placeholder="Tell local shoppers what makes your store special..."
+                                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Promo Code</label>
+                                <input type="text" id="form-code" value="LOCAL25" oninput="updateLivePreview()"
+                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Daily Boost Budget (₹)</label>
+                                <input type="number" id="form-budget" value="1500" min="500" step="250" oninput="updateLivePreview()"
+                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+
+                        <div class="pt-4">
+                            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                Publish Live Promotion Now
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Live Preview & AI ROI Forecast Column (2 cols) -->
+                <div class="lg:col-span-2 space-y-5">
+                    <div class="bg-slate-900 text-white p-6 rounded-3xl shadow-lg">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Live Card Preview</span>
+                            <span class="text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full">Real-time</span>
+                        </div>
+
+                        <!-- Preview Card -->
+                        <div class="bg-white text-slate-900 rounded-2xl overflow-hidden shadow-md">
+                            <div class="relative h-36 bg-slate-200">
+                                <img id="preview-img" src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80" alt="Preview" class="w-full h-full object-cover">
+                                <span id="preview-badge" class="absolute top-3 left-3 bg-amber-500 text-slate-950 text-xs font-extrabold px-2.5 py-1 rounded-lg shadow">
+                                    FLAT 25% OFF
+                                </span>
+                                <span id="preview-locality" class="absolute bottom-3 left-3 bg-slate-900/80 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-md">
+                                    📍 Indiranagar
+                                </span>
+                            </div>
+                            <div class="p-4">
+                                <div class="flex justify-between items-start">
+                                    <h4 id="preview-shop-name" class="font-bold text-base text-slate-900">Your Local Store Name</h4>
+                                    <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">NEW</span>
+                                </div>
+                                <p id="preview-offer-title" class="text-xs font-semibold text-emerald-700 mt-1">Special Neighborhood Launch Deal</p>
+                                <p id="preview-desc" class="text-xs text-slate-500 mt-1.5 line-clamp-2">Visit our store today and show your LocalPulse digital coupon at checkout.</p>
+                            </div>
+                        </div>
+
+                        <!-- AI Forecast Box -->
+                        <div class="mt-5 pt-5 border-t border-white/10 space-y-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                                <i data-lucide="cpu" class="w-4 h-4"></i> Projected Market Impact (7 Days)
+                            </h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+                                    <p class="text-[11px] text-slate-400">Est. Local Reach</p>
+                                    <p id="forecast-reach" class="text-lg font-extrabold text-white">3,450</p>
+                                </div>
+                                <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+                                    <p class="text-[11px] text-slate-400">Est. Store Visits</p>
+                                    <p id="forecast-visits" class="text-lg font-extrabold text-emerald-400">+215</p>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Based on current <span id="forecast-zone-label" class="text-white font-semibold">Indiranagar</span> footfall density and hyperlocal coupon redemption velocity.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE MODAL: CLAIM COUPON / VIEW STORE ANALYTICS                -->
+    <!-- ===================================================================== -->
+    <div id="promo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 transform transition-all">
+            <div class="relative h-40 bg-slate-900">
+                <img id="modal-img" src="" alt="Shop Banner" class="w-full h-full object-cover opacity-75">
+                <button onclick="closeModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-950/70 text-white flex items-center justify-center hover:bg-slate-900">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
+                    <div>
+                        <span id="modal-category" class="text-[11px] font-bold uppercase tracking-wider bg-emerald-600 px-2 py-0.5 rounded">Category</span>
+                        <h3 id="modal-shop-name" class="text-xl font-extrabold mt-1">Shop Name</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="flex items-center justify-between text-xs text-slate-500">
+                    <span id="modal-locality" class="font-semibold text-slate-700">📍 Locality</span>
+                    <span id="modal-crowd" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">● Live Crowd: Moderate</span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-center space-y-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Verified Flash Coupon Unlocked</span>
+                    <h4 id="modal-offer" class="text-base font-extrabold text-slate-900">20% OFF Entire Order</h4>
+                    <div class="flex items-center justify-center gap-2 pt-1">
+                        <code id="modal-code" class="px-4 py-2 rounded-xl bg-white border-2 border-dashed border-amber-400 text-lg font-mono font-extrabold text-slate-900 tracking-wider">
+                            MALGUDI20
+                        </code>
+                        <button onclick="copyPromoCode()" class="p-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition" title="Copy Code">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Show this code at checkout • Valid for next 4 hours</p>
+                </div>
+
+                <!-- Mini Merchant Telemetry inside Modal -->
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 grid grid-cols-3 gap-2 text-center">
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold">Today's Claims</p>
+                        <p id="modal-claims" class="text-sm font-extrabold text-slate-900">142</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold">Store Rating</p>
+                        <p id="modal-rating" class="text-sm font-extrabold text-amber-600">4.9 ★</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold">Est. Wait</p>
+                        <p class="text-sm font-extrabold text-emerald-600">~5 mins</p>
+                    </div>
+                </div>
+
+                <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+                    Done & Continue Exploring
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-800">LocalPulse</span>
+                <span>•</span>
+                <span>Local Business Promotion & Market Analytics Portal</span>
+            </div>
+            <div>
+                Built for Live Interactive Demonstration • Real-Time Client-Side Telemetry Engine
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC & LIVE DATA ENGINE                       -->
+    <!-- ===================================================================== -->
+    <script>
+        /*
+         * SECTION 1: LOCAL BUSINESS DATASET
+         * Stores realistic local vendors across Bengaluru neighborhoods with
+         * promotional deals, coupon codes, live crowd status, and telemetry metrics.
+         */
+        let businesses = [
+            {
+                id: 1,
+                name: "Malgudi Filter Coffee & Roasters",
+                locality: "Indiranagar",
+                category: "Food & Cafe",
+                discount: "25% OFF",
+                offerTitle: "Artisanal Chikmagalur Roast & Benne Toast Combo",
+                description: "Heritage South Indian filter coffee roastery serving freshly ground estate blends and crispy wood-fired snacks.",
+                code: "MALGUDI25",
+                rating: 4.9,
+                reviews: 428,
+                distance: "0.6 km",
+                crowdStatus: "Moderate",
+                crowdColor: "emerald",
+                claims: 318,
+                revenue: 142500,
+                verified: true,
+                image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 2,
+                name: "Koramangala Handloom & Silk Studio",
+                locality: "Koramangala",
+                category: "Retail & Fashion",
+                discount: "FLAT ₹750 OFF",
+                offerTitle: "Festive Mysore Silk & Ilkal Weave Showcase",
+                description: "Direct-from-weaver Karnataka handloom sarees, natural-dyed kurtas, and contemporary ethnic wear.",
+                code: "SILK750",
+                rating: 4.8,
+                reviews: 215,
+                distance: "1.2 km",
+                crowdStatus: "Quiet",
+                crowdColor: "sky",
+                claims: 146,
+                revenue: 485000,
+                verified: true,
+                image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 3,
+                name: "Jayanagar Organic Greens & Spices",
+                locality: "Jayanagar",
+                category: "Groceries & Organic",
+                discount: "BUY 1 GET 1",
+                offerTitle: "Farm-Fresh Coorg Black Pepper & Cold-Pressed Oils",
+                description: "Zero-pesticide produce sourced daily from Ramanagara and Kodagu family farms. Plastic-free refill station.",
+                code: "ORGANICBOGO",
+                rating: 4.9,
+                reviews: 512,
+                distance: "0.8 km",
+                crowdStatus: "Busy",
+                crowdColor: "amber",
+                claims: 492,
+                revenue: 268000,
+                verified: true,
+                image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 4,
+                name: "Indiranagar Sourdough & Artisan Bakery",
+                locality: "Indiranagar",
+                category: "Food & Cafe",
+                discount: "20% OFF",
+                offerTitle: "Evening Croissant, Ragi Sourdough & Cold Brew Box",
+                description: "Small-batch wild-yeast breads, millet pastries, and single-origin cold brews baked fresh every morning.",
+                code: "CRUMB20",
+                rating: 4.7,
+                reviews: 340,
+                distance: "0.4 km",
+                crowdStatus: "Moderate",
+                crowdColor: "emerald",
+                claims: 274,
+                revenue: 164000,
+                verified: true,
+                image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 5,
+                name: "Malleshwaram Blossom Florists & Decor",
+                locality: "Malleshwaram",
+                category: "Retail & Fashion",
+                discount: "30% OFF",
+                offerTitle: "Traditional Jasmine Garlands & Brass Urli Sets",
+                description: "Iconic 40-year-old floral boutique crafting bespoke wedding garlands, temple blooms, and festive home decor.",
+                code: "BLOOM30",
+                rating: 4.9,
+                reviews: 610,
+                distance: "1.5 km",
+                crowdStatus: "Moderate",
+                crowdColor: "emerald",
+                claims: 389,
+                revenue: 192000,
+                verified: true,
+                image: "https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 6,
+                name: "Whitefield Gadget & Quick-Fix Lab",
+                locality: "Whitefield",
+                category: "Services & Tech",
+                discount: "FREE DIAGNOSTIC + 15%",
+                offerTitle: "Express Laptop Tune-Up & Screen Guard Bundle",
+                description: "Certified local hardware engineers offering 60-minute smartphone, MacBook, and custom PC repairs.",
+                code: "TECHFIX15",
+                rating: 4.6,
+                reviews: 189,
+                distance: "2.1 km",
+                crowdStatus: "Quiet",
+                crowdColor: "sky",
+                claims: 118,
+                revenue: 215000,
+                verified: true,
+                image: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 7,
+                name: "Bannerughatta Farm Fresh Pantry",
+                locality: "Bannerughatta Road",
+                category: "Groceries & Organic",
+                discount: "15% OFF",
+                offerTitle: "Weekend Millet Breakfast Basket & A2 Ghee",
+                description: "Neighborhood pantry near Bannerughatta offering heritage grains, raw forest honey, and fresh dairy.",
+                code: "BANNER15",
+                rating: 4.8,
+                reviews: 264,
+                distance: "0.5 km",
+                crowdStatus: "Moderate",
+                crowdColor: "emerald",
+                claims: 215,
+                revenue: 178000,
+                verified: true,
+                image: "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=800&q=80"
+            }
+        ];
+
+        /*
+         * SECTION 2: APPLICATION STATE & CHART INSTANCES
+         * Tracks active filters, total coupon redemptions, selected analytics
+         * timeframe, and Chart.js chart references for dynamic updates.
+         */
+        let currentCategory = 'All';
+        let totalRedemptions = 14892;
+        let currentTimeframe = '7d';
+        let trendChartInstance = null;
+        let categoryChartInstance = null;
+        let neighborhoodChartInstance = null;
+
+        /*
+         * SECTION 3: INITIALIZATION ON WINDOW LOAD
+         * Renders icons, shop cards, leaderboard rows, charts, live ticker,
+         * and initial promotion studio card preview.
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                lucide.createIcons();
+                renderBusinessGrid();
+                renderLeaderboardTable();
+                initCharts();
+                startLiveTicker();
+                updateLivePreview();
+            } catch (err) {
+                showToast("Initialization notice: some optional visual widgets could not load.");
+            }
+        });
+
+        /*
+         * SECTION 4: NAVIGATION & VIEW SWITCHING
+         * Toggles between the Marketplace, Market Analytics Dashboard, and
+         * Launch Promotion Studio for both desktop and mobile navigation bars.
+         */
+        function switchTab(tabName) {
+            const views = ['marketplace', 'analytics', 'studio'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${v}`);
+                if (navBtn) {
+                    navBtn.classList.remove('bg-white', 'text-emerald-700', 'shadow-sm');
+                    navBtn.classList.add('text-slate-600');
+                }
+                const mobBtn = document.getElementById(`mob-${v}`);
+                if (mobBtn) {
+                    mobBtn.classList.remove('bg-emerald-600', 'text-white');
+                    mobBtn.classList.add('bg-slate-100', 'text-slate-700');
+                }
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${tabName}`);
+            if (activeNav) {
+                activeNav.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
+                activeNav.classList.remove('text-slate-600');
+            }
+            const activeMob = document.getElementById(`mob-${tabName}`);
+            if (activeMob) {
+                activeMob.classList.add('bg-emerald-600', 'text-white');
+                activeMob.classList.remove('bg-slate-100', 'text-slate-700');
+            }
+
+            if (tabName === 'analytics') {
+                renderLeaderboardTable();
+                updateAnalyticsDashboard();
+            }
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 4. MARKETPLACE RENDERING & FILTERING
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                if (btn.textContent.includes(cat) || (cat === 'All' && btn.textContent.includes('All Categories'))) {
+                    btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+                    btn.classList.add('bg-slate-900', 'text-white');
+                } else {
+                    btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+                    btn.classList.remove('bg-slate-900', 'text-white');
+                }
+            });
+            filterBusinesses();
+        }
+
+        function filterBusinesses() {
+            renderBusinessGrid();
+        }
+
+        function renderBusinessGrid() {
+            const searchQuery = document.getElementById('shop-search-input').value.toLowerCase();
+            const localityFilter = document.getElementById('neighborhood-filter').value;
+            const grid = document.getElementById('business-grid');
+
+            const filtered = businesses.filter(b => {
+                const matchesCat = currentCategory === 'All' || b.category === currentCategory;
+                const matchesLoc = localityFilter === 'All' || b.locality === localityFilter;
+                const matchesSearch = b.name.toLowerCase().includes(searchQuery) ||
+                                      b.offerTitle.toLowerCase().includes(searchQuery) ||
+                                      b.description.toLowerCase().includes(searchQuery) ||
+                                      b.locality.toLowerCase().includes(searchQuery);
+                return matchesCat && matchesLoc && matchesSearch;
+            });
+
+            document.getElementById('visible-shop-count').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200">
+                        <p class="text-lg font-bold text-slate-800">No matching local shops found</p>
+                        <p class="text-sm text-slate-500 mt-1">Try clearing your search filter or selecting "All Neighborhoods".</p>
+                        <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl">Reset Filters</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(shop => `
+                <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <!-- Image Banner -->
+                        <div class="relative h-48 bg-slate-200 overflow-hidden">
+                            <img src="${shop.image}" alt="${shop.name}" 
+                                 onerror="this.src='https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=800&q=80'"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
+                            
+                            <!-- Discount Badge -->
+                            <span class="absolute top-3 left-3 bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-lg shadow-md">
+                                ${shop.discount}
+                            </span>
+
+                            <!-- Live Crowd Indicator -->
+                            <span class="absolute top-3 right-3 bg-slate-900/85 backdrop-blur-sm text-white text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-${shop.crowdColor}-400"></span>
+                                ${shop.crowdStatus}
+                            </span>
+
+                            <!-- Bottom Locality & Distance -->
+                            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs">
+                                <span class="font-semibold flex items-center gap-1">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i> ${shop.locality}
+                                </span>
+                                <span class="bg-white/20 backdrop-blur-sm px-2 py-0.5 rounded text-[11px]">${shop.distance}</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-5">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">${shop.category}</span>
+                                <div class="flex items-center gap-1 text-xs font-bold text-slate-800">
+                                    <span class="text-amber-500">★</span> ${shop.rating}
+                                    <span class="text-slate-400 font-normal">(${shop.reviews})</span>
+                                </div>
+                            </div>
+
+                            <h3 class="text-lg font-extrabold text-slate-900 leading-snug flex items-center gap-1.5">
+                                ${shop.name}
+                                ${shop.verified ? '<i data-lucide="badge-check" class="w-4 h-4 text-emerald-600 shrink-0" title="Verified Local Merchant"></i>' : ''}
+                            </h3>
+
+                            <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/60">
+                                <p class="text-xs font-bold text-emerald-900">${shop.offerTitle}</p>
+                            </div>
+
+                            <p class="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed">
+                                ${shop.description}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer Actions -->
+                    <div class="px-5 pb-5 pt-2 flex items-center justify-between gap-3 border-t border-slate-100">
+                        <div class="text-[11px] text-slate-500">
+                            <span class="font-bold text-slate-800" id="claim-count-${shop.id}">${shop.claims}</span> claimed today
+                        </div>
+                        <button onclick="claimOffer(${shop.id})" 
+                                class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                            <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+                            Claim Offer
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function resetFilters() {
+            document.getElementById('shop-search-input').value = '';
+            document.getElementById('neighborhood-filter').value = 'All';
+            setCategory('All');
+        }
+
+        // 5. CLAIM OFFER INTERACTION & REAL-TIME METRIC UPDATE
+        function claimOffer(shopId) {
+            const shop = businesses.find(b => b.id === shopId);
+            if (!shop) return;
+
+            // Increment live metrics
+            shop.claims += 1;
+            shop.revenue += 550;
+            totalRedemptions += 1;
+
+            // Update DOM counters immediately
+            const claimEl = document.getElementById(`claim-count-${shop.id}`);
+            if (claimEl) claimEl.textContent = shop.claims;
+            document.getElementById('header-redemption-count').textContent = totalRedemptions.toLocaleString();
+            document.getElementById('kpi-redemptions').textContent = totalRedemptions.toLocaleString();
+
+            // Populate & Show Modal
+            document.getElementById('modal-img').src = shop.image;
+            document.getElementById('modal-category').textContent = shop.category;
+            document.getElementById('modal-shop-name').textContent = shop.name;
+            document.getElementById('modal-locality').textContent = `📍 ${shop.locality} (${shop.distance} away)`;
+            document.getElementById('modal-crowd').textContent = `● Live Crowd: ${shop.crowdStatus}`;
+            document.getElementById('modal-offer').textContent = `${shop.discount} — ${shop.offerTitle}`;
+            document.getElementById('modal-code').textContent = shop.code;
+            document.getElementById('modal-claims').textContent = shop.claims;
+            document.getElementById('modal-rating').textContent = `${shop.rating} ★`;
+
+            const modal = document.getElementById('promo-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+
+            showToast(`Coupon ${shop.code} unlocked for ${shop.name}!`);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('promo-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyPromoCode() {
+            const codeText = document.getElementById('modal-code').textContent.trim();
+            const tempInput = document.createElement('input');
+            tempInput.value = codeText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Copied code "${codeText}" to clipboard!`);
+        }
+
+        // 6. ANALYTICS DASHBOARD & CHARTS (CHART.JS)
+        function setTimeframe(tf) {
+            currentTimeframe = tf;
+            ['7d', '30d', '90d'].forEach(id => {
+                const btn = document.getElementById(`tf-${id}`);
+                if (id === tf) {
+                    btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+                    btn.classList.remove('text-slate-600');
+                } else {
+                    btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+            updateAnalyticsDashboard();
+        }
+
+        function updateAnalyticsDashboard() {
+            const area = document.getElementById('analytics-area-filter').value;
+            const multiplier = currentTimeframe === '7d' ? 1 : (currentTimeframe === '30d' ? 4.1 : 12.4);
+            const areaFactor = area === 'all' ? 1 : (area === 'indiranagar' ? 0.36 : (area === 'koramangala' ? 0.31 : 0.22));
+
+            const footfall = Math.round(84320 * multiplier * areaFactor);
+            const redemptions = Math.round(totalRedemptions * multiplier * areaFactor);
+            const revenueCr = (1.48 * multiplier * areaFactor).toFixed(2);
+
+            document.getElementById('kpi-footfall').textContent = footfall.toLocaleString();
+            document.getElementById('kpi-redemptions').textContent = redemptions.toLocaleString();
+            document.getElementById('kpi-revenue').textContent = `₹${revenueCr} Cr`;
+
+            if (trendChartInstance) {
+                const baseOrganic = [9200, 10400, 11100, 11800, 14200, 16900, 15400];
+                const basePromo = [1800, 2100, 2450, 2900, 3800, 4950, 4400];
+                trendChartInstance.data.datasets[0].data = baseOrganic.map(v => Math.round(v * multiplier * areaFactor));
+                trendChartInstance.data.datasets[1].data = basePromo.map(v => Math.round(v * multiplier * areaFactor));
+                trendChartInstance.update();
+            }
+        }
+
+        function initCharts() {
+            // Chart 1: Footfall & Promotional Sales Velocity
+            const ctx1 = document.getElementById('trendChart').getContext('2d');
+            trendChartInstance = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        {
+                            label: 'Organic Store Footfall',
+                            data: [9200, 10400, 11100, 11800, 14200, 16900, 15400],
+                            borderColor: '#0f172a',
+                            backgroundColor: 'rgba(15, 23, 42, 0.06)',
+                            borderWidth: 2.5,
+                            tension: 0.35,
+                            fill: true
+                        },
+                        {
+                            label: 'Promo-Driven Visits',
+                            data: [1800, 2100, 2450, 2900, 3800, 4950, 4400],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.16)',
+                            borderWidth: 3,
+                            tension: 0.35,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Inter', size: 12 } } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Chart 2: Category Doughnut
+            const ctx2 = document.getElementById('categoryChart').getContext('2d');
+            categoryChartInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Food & Cafe', 'Retail & Fashion', 'Groceries & Organic', 'Services & Tech'],
+                    datasets: [{
+                        data: [38, 27, 22, 13],
+                        backgroundColor: ['#10b981', '#f59e0b', '#3b82f6', '#8b5cf6'],
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14, font: { size: 11 } } }
+                    }
+                }
+            });
+
+            // Chart 3: Neighborhood Conversion Bar Chart
+            const ctx3 = document.getElementById('neighborhoodChart').getContext('2d');
+            neighborhoodChartInstance = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: ['Indiranagar', 'Koramangala', 'Jayanagar', 'Malleshwaram', 'Whitefield'],
+                    datasets: [{
+                        label: 'Redemption Rate (%)',
+                        data: [24.5, 21.8, 26.2, 23.0, 18.4],
+                        backgroundColor: '#10b981',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 35, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        function renderLeaderboardTable() {
+            const tbody = document.getElementById('analytics-leaderboard-body');
+            const sorted = [...businesses].sort((a, b) => b.claims - a.claims);
+
+            tbody.innerHTML = sorted.map(shop => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-2 font-bold text-slate-900">${shop.name}</td>
+                    <td class="py-3 px-2 text-xs text-slate-500">${shop.locality}</td>
+                    <td class="py-3 px-2">
+                        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">${shop.discount}</span>
+                    </td>
+                    <td class="py-3 px-2 text-right font-bold text-slate-900">${shop.claims}</td>
+                    <td class="py-3 px-2 text-right font-semibold text-emerald-700">₹${(shop.revenue / 1000).toFixed(1)}k</td>
+                    <td class="py-3 px-2 text-center">
+                        <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-${shop.crowdColor}-50 text-${shop.crowdColor}-700">
+                            ${shop.crowdStatus}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 7. PROMOTION STUDIO: LIVE PREVIEW & PUBLISH NEW PROMOTION
+        function updateLivePreview() {
+            const name = document.getElementById('form-shop-name').value || 'Your Local Store Name';
+            const locality = document.getElementById('form-locality').value;
+            const discount = document.getElementById('form-discount').value || 'SPECIAL OFFER';
+            const offerTitle = document.getElementById('form-offer-title').value || 'Special Neighborhood Launch Deal';
+            const desc = document.getElementById('form-description').value || 'Visit our store today and show your LocalPulse digital coupon at checkout.';
+            const budget = parseInt(document.getElementById('form-budget').value) || 1500;
+            const category = document.getElementById('form-category').value;
+
+            document.getElementById('preview-shop-name').textContent = name;
+            document.getElementById('preview-locality').textContent = `📍 ${locality}`;
+            document.getElementById('preview-badge').textContent = discount;
+            document.getElementById('preview-offer-title').textContent = offerTitle;
+            document.getElementById('preview-desc').textContent = desc;
+            document.getElementById('forecast-zone-label').textContent = locality;
+
+            // Dynamic ROI calculation based on budget
+            const estReach = Math.round(budget * 2.3);
+            const estVisits = Math.round(budget * 0.145);
+            document.getElementById('forecast-reach').textContent = estReach.toLocaleString();
+            document.getElementById('forecast-visits').textContent = `+${estVisits}`;
+
+            // Swap preview image nicely by category
+            const catImages = {
+                'Food & Cafe': 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80',
+                'Retail & Fashion': 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80',
+                'Groceries & Organic': 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80',
+                'Services & Tech': 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=800&q=80'
+            };
+            document.getElementById('preview-img').src = catImages[category] || catImages['Food & Cafe'];
+        }
+
+        function handleCreatePromotion(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('form-shop-name').value.trim();
+            const locality = document.getElementById('form-locality').value;
+            const category = document.getElementById('form-category').value;
+            const discount = document.getElementById('form-discount').value.trim();
+            const offerTitle = document.getElementById('form-offer-title').value.trim();
+            const description = document.getElementById('form-description').value.trim() || 'Exclusive hyperlocal launch deal available for a limited time.';
+            const code = (document.getElementById('form-code').value.trim() || 'LOCAL25').toUpperCase();
+            const imgSrc = document.getElementById('preview-img').src;
+
+            const newShop = {
+                id: Date.now(),
+                name,
+                locality,
+                category,
+                discount,
+                offerTitle,
+                description,
+                code,
+                rating: 5.0,
+                reviews: 12,
+                distance: "0.3 km",
+                crowdStatus: "Moderate",
+                crowdColor: "emerald",
+                claims: 1,
+                revenue: 1500,
+                verified: true,
+                image: imgSrc
+            };
+
+            // Add to top of businesses array
+            businesses.unshift(newShop);
+
+            // Update Hero Stats
+            document.getElementById('hero-active-shops').textContent = 122 + businesses.length;
+            document.getElementById('hero-live-deals').textContent = 40 + businesses.length;
+
+            // Reset form & switch to marketplace to showcase live result
+            document.getElementById('promo-creator-form').reset();
+            updateLivePreview();
+            renderBusinessGrid();
+            renderLeaderboardTable();
+            switchTab('marketplace');
+
+            showToast(`🎉 "${name}" promotion is now LIVE on the Marketplace!`);
+        }
+
+        // 8. LIVE MARKET PULSE TICKER & TOAST NOTIFICATIONS
+        function startLiveTicker() {
+            const messages = [
+                "Indiranagar footfall up +18.4% today • 42 local flash coupons claimed in the last hour",
+                "Jayanagar Organic Greens & Spices just hit 490+ coupon redemptions today",
+                "Malleshwaram Blossom Florists trending #1 in Festive Retail searches",
+                "Malgudi Filter Coffee & Roasters crowd status updated to: Moderate (5 min wait)"
+            ];
+            let idx = 0;
+            setInterval(() => {
+                idx = (idx + 1) % messages.length;
+                const el = document.getElementById('live-ticker-text');
+                if (el) el.textContent = messages[idx];
+            }, 5000);
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
